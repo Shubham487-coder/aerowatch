@@ -1,0 +1,100 @@
+file,split,unit,failure_type,paper_says
+DS01-005,dev,1,HPT,HPT
+DS01-005,dev,2,HPT,HPT
+DS01-005,dev,3,HPT,HPT
+DS01-005,dev,4,HPT,HPT
+DS01-005,dev,5,HPT,HPT
+DS01-005,dev,6,HPT,HPT
+DS01-005,test,7,HPT,HPT
+DS01-005,test,8,HPT,HPT
+DS01-005,test,9,HPT,HPT
+DS01-005,test,10,HPT,HPT
+DS02-006,dev,2,HPT,HPT+LPT
+DS02-006,dev,5,HPT,HPT+LPT
+DS02-006,dev,10,HPT,HPT+LPT
+DS02-006,dev,16,HPT+LPT,HPT+LPT
+DS02-006,dev,18,HPT+LPT,HPT+LPT
+DS02-006,dev,20,HPT+LPT,HPT+LPT
+DS02-006,test,11,HPT+LPT,HPT+LPT
+DS02-006,test,14,HPT+LPT,HPT+LPT
+DS02-006,test,15,HPT+LPT,HPT+LPT
+DS03-012,dev,1,HPT+LPT,HPT+LPT
+DS03-012,dev,2,HPT+LPT,HPT+LPT
+DS03-012,dev,3,HPT+LPT,HPT+LPT
+DS03-012,dev,4,HPT+LPT,HPT+LPT
+DS03-012,dev,5,HPT+LPT,HPT+LPT
+DS03-012,dev,6,HPT+LPT,HPT+LPT
+DS03-012,dev,7,HPT+LPT,HPT+LPT
+DS03-012,dev,8,HPT+LPT,HPT+LPT
+DS03-012,dev,9,HPT+LPT,HPT+LPT
+DS03-012,test,10,HPT+LPT,HPT+LPT
+DS03-012,test,11,HPT+LPT,HPT+LPT
+DS03-012,test,12,HPT+LPT,HPT+LPT
+DS03-012,test,13,HPT+LPT,HPT+LPT
+DS03-012,test,14,HPT+LPT,HPT+LPT
+DS03-012,test,15,HPT+LPT,HPT+LPT
+DS04,dev,1,fan,fan
+DS04,dev,2,fan,fan
+DS04,dev,3,fan,fan
+DS04,dev,4,fan,fan
+DS04,dev,5,fan,fan
+DS04,dev,6,fan,fan
+DS04,test,7,fan,fan
+DS04,test,8,fan,fan
+DS04,test,9,fan,fan
+DS04,test,10,fan,fan
+DS05,dev,1,HPC,HPC
+DS05,dev,2,HPC,HPC
+DS05,dev,3,HPC,HPC
+DS05,dev,4,HPC,HPC
+DS05,dev,5,HPC,HPC
+DS05,dev,6,HPC,HPC
+DS05,test,7,HPC,HPC
+DS05,test,8,HPC,HPC
+DS05,test,9,HPC,HPC
+DS05,test,10,HPC,HPC
+DS06,dev,1,LPC+HPC,LPC+HPC
+DS06,dev,2,LPC+HPC,LPC+HPC
+DS06,dev,3,LPC+HPC,LPC+HPC
+DS06,dev,4,LPC+HPC,LPC+HPC
+DS06,dev,5,LPC+HPC,LPC+HPC
+DS06,dev,6,LPC+HPC,LPC+HPC
+DS06,test,7,LPC+HPC,LPC+HPC
+DS06,test,8,LPC+HPC,LPC+HPC
+DS06,test,9,LPC+HPC,LPC+HPC
+DS06,test,10,LPC+HPC,LPC+HPC
+DS07,dev,1,LPT,LPT
+DS07,dev,2,LPT,LPT
+DS07,dev,3,LPT,LPT
+DS07,dev,4,LPT,LPT
+DS07,dev,5,LPT,LPT
+DS07,dev,6,LPT,LPT
+DS07,test,7,LPT,LPT
+DS07,test,8,LPT,LPT
+DS07,test,9,LPT,LPT
+DS07,test,10,LPT,LPT
+DS08a-009,dev,1,All parts,All parts
+DS08a-009,dev,2,All parts,All parts
+DS08a-009,dev,3,All parts,All parts
+DS08a-009,dev,4,All parts,All parts
+DS08a-009,dev,5,All parts,All parts
+DS08a-009,dev,6,All parts,All parts
+DS08a-009,dev,7,All parts,All parts
+DS08a-009,dev,8,All parts,All parts
+DS08a-009,dev,9,All parts,All parts
+DS08a-009,test,10,All parts,All parts
+DS08a-009,test,11,All parts,All parts
+DS08a-009,test,12,All parts,All parts
+DS08a-009,test,13,All parts,All parts
+DS08a-009,test,14,All parts,All parts
+DS08a-009,test,15,All parts,All parts
+DS08c-008,dev,1,All parts,All parts
+DS08c-008,dev,2,All parts,All parts
+DS08c-008,dev,3,All parts,All parts
+DS08c-008,dev,4,All parts,All parts
+DS08c-008,dev,5,All parts,All parts
+DS08c-008,dev,6,All parts,All parts
+DS08c-008,test,7,All parts,All parts
+DS08c-008,test,8,All parts,All parts
+DS08c-008,test,9,All parts,All parts
+DS08c-008,test,10,All parts,All parts

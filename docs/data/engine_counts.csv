@@ -1,0 +1,41 @@
+split,failure_type,flight_type,engines,flights
+dev,All parts,long,7,365
+dev,All parts,medium,5,320
+dev,All parts,short,3,242
+dev,HPC,long,2,147
+dev,HPC,medium,2,145
+dev,HPC,short,2,199
+dev,HPT,long,5,410
+dev,HPT,medium,2,194
+dev,HPT,short,2,195
+dev,HPT+LPT,long,5,334
+dev,HPT+LPT,medium,4,280
+dev,HPT+LPT,short,3,249
+dev,LPC+HPC,long,2,146
+dev,LPC+HPC,medium,2,143
+dev,LPC+HPC,short,2,186
+dev,LPT,long,2,159
+dev,LPT,medium,2,145
+dev,LPT,short,2,164
+dev,fan,long,4,325
+dev,fan,medium,2,187
+test,All parts,long,3,173
+test,All parts,medium,5,297
+test,All parts,short,2,150
+test,HPC,long,1,69
+test,HPC,medium,1,85
+test,HPC,short,2,173
+test,HPT,long,1,82
+test,HPT,medium,1,89
+test,HPT,short,2,170
+test,HPT+LPT,long,4,261
+test,HPT+LPT,medium,2,134
+test,HPT+LPT,short,3,245
+test,LPC+HPC,long,1,69
+test,LPC+HPC,medium,1,80
+test,LPC+HPC,short,2,173
+test,LPT,long,1,96
+test,LPT,medium,1,78
+test,LPT,short,2,170
+test,fan,long,1,85
+test,fan,medium,3,259
