@@ -1,0 +1,13 @@
+stage,pile_flights,life_reached,signal_median,noise_high,detected_share
+drift3_HPC,40,0.092,0.687,0.740,0.167
+drift3_HPC,80,0.185,0.692,0.741,0.200
+drift3_HPC,160,0.400,0.787,0.790,0.433
+drift3_HPC,320,0.800,0.807,0.740,0.833
+drift4_LPC+HPC,40,0.092,0.632,0.723,0.033
+drift4_LPC+HPC,80,0.185,0.571,0.757,0.000
+drift4_LPC+HPC,160,0.400,0.699,0.740,0.067
+drift4_LPC+HPC,320,0.800,0.639,0.714,0.233
+drift6_all_parts,40,0.039,0.636,0.701,0.000
+drift6_all_parts,80,0.098,0.625,0.713,0.000
+drift6_all_parts,160,0.196,0.647,0.701,0.000
+drift6_all_parts,320,0.417,0.675,0.729,0.067

@@ -1,0 +1,99 @@
+week,flying,status,window_flights,signal,line
+1,start,window too small,,,
+2,start,window too small,,,
+3,start,window too small,,,
+4,start,quiet,112.000,0.706,0.748
+5,start,above line,112.000,0.767,0.748
+6,start,quiet,112.000,0.734,0.748
+7,start,quiet,112.000,0.700,0.748
+8,start,quiet,112.000,0.744,0.748
+9,start,quiet,112.000,0.695,0.748
+10,start,quiet,112.000,0.685,0.748
+11,start,quiet,110.000,0.722,0.748
+12,start,quiet,101.000,0.748,0.748
+13,drift1_medium+start,window too small,,,
+14,drift1_medium,above line,127.000,0.831,0.748
+15,drift1_medium,ALARM,157.000,0.898,0.748
+16,drift1_medium,waiting,,,
+17,drift1_medium,waiting,,,
+18,drift1_medium,waiting,,,
+19,drift1_medium,waiting,,,
+20,drift1_medium,waiting,,,
+21,drift1_medium,waiting,,,
+22,drift1_medium,waiting,,,
+23,drift1_medium,waiting,,,
+24,drift1_medium,waiting,,,
+25,drift1_medium,waiting,,,
+26,drift1_medium,waiting,,,
+27,drift1_medium,loop,,,
+28,drift2_short,loop running,,,
+29,drift2_short,loop running,,,
+30,drift2_short,above line,147.000,1.000,0.565
+31,drift2_short,ALARM,196.000,1.000,0.565
+32,drift2_short,waiting,,,
+33,drift2_short,waiting,,,
+34,drift2_short,waiting,,,
+35,drift2_short,waiting,,,
+36,drift2_short,waiting,,,
+37,drift2_short,waiting,,,
+38,drift2_short,waiting,,,
+39,drift2_short,waiting,,,
+40,drift2_short,waiting,,,
+41,drift2_short,waiting,,,
+42,drift2_short+drift3_HPC,loop,,,
+43,drift3_HPC,loop running,,,
+44,drift3_HPC,loop running,,,
+45,drift3_HPC,above line,156.000,0.929,0.582
+46,drift3_HPC,ALARM,168.000,0.939,0.582
+47,drift3_HPC,waiting,,,
+48,drift3_HPC,waiting,,,
+49,drift3_HPC,waiting,,,
+50,drift3_HPC,waiting,,,
+51,drift3_HPC,waiting,,,
+52,drift3_HPC,waiting,,,
+53,drift3_HPC,waiting,,,
+54,drift3_HPC,waiting,,,
+55,drift3_HPC,waiting,,,
+56,drift3_HPC+drift4_LPC+HPC,loop,,,
+57,drift4_LPC+HPC,loop running,,,
+58,drift4_LPC+HPC,loop running,,,
+59,drift4_LPC+HPC,above line,144.000,0.842,0.625
+60,drift4_LPC+HPC,ALARM,168.000,0.819,0.625
+61,drift4_LPC+HPC,waiting,,,
+62,drift4_LPC+HPC,waiting,,,
+63,drift4_LPC+HPC,waiting,,,
+64,drift4_LPC+HPC,waiting,,,
+65,drift4_LPC+HPC,waiting,,,
+66,drift4_LPC+HPC,waiting,,,
+67,drift4_LPC+HPC,waiting,,,
+68,drift4_LPC+HPC,waiting,,,
+69,drift4_LPC+HPC,waiting,,,
+70,drift4_LPC+HPC+drift5_fan,loop,,,
+71,drift5_fan,loop running,,,
+72,drift5_fan,loop running,,,
+73,drift5_fan,above line,138.000,0.971,0.639
+74,drift5_fan,ALARM,168.000,0.983,0.639
+75,drift5_fan,waiting,,,
+76,drift5_fan,waiting,,,
+77,drift5_fan,waiting,,,
+78,drift5_fan,waiting,,,
+79,drift5_fan,waiting,,,
+80,drift5_fan,waiting,,,
+81,drift5_fan,waiting,,,
+82,drift5_fan,waiting,,,
+83,drift5_fan,waiting,,,
+84,drift5_fan,loop,,,
+85,drift6_all_parts,loop running,,,
+86,drift6_all_parts,loop running,,,
+87,drift6_all_parts,above line,315.000,0.902,0.597
+88,drift6_all_parts,ALARM,420.000,0.885,0.597
+89,drift6_all_parts,waiting,,,
+90,drift6_all_parts,waiting,,,
+91,drift6_all_parts,waiting,,,
+92,drift6_all_parts,waiting,,,
+93,drift6_all_parts,waiting,,,
+94,drift6_all_parts,waiting,,,
+95,drift6_all_parts,waiting,,,
+96,drift6_all_parts,waiting,,,
+97,drift6_all_parts,waiting,,,
+98,drift6_all_parts,loop,,,
