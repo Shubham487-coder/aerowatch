@@ -59,6 +59,10 @@ python_version = "3.11"
 strict = true
 files = ["src", "tests"]
 
+[[tool.mypy.overrides]]
+module = ["h5py", "h5py.*", "pandas", "pandas.*", "sklearn", "sklearn.*", "scipy", "scipy.*"]
+ignore_missing_imports = true
+
 # ---------- pytest + coverage ----------
 [tool.pytest.ini_options]
 testpaths = ["tests"]
