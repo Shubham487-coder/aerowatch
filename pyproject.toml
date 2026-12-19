@@ -9,6 +9,7 @@ dependencies = [
     "pandas",
     "h5py",
     "pyarrow",
+    "scikit-learn>=1.9.1",
 ]
 
 [dependency-groups]
@@ -60,7 +61,8 @@ strict = true
 files = ["src", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["h5py", "h5py.*", "pandas", "pandas.*", "sklearn", "sklearn.*", "scipy", "scipy.*"]
+module = ["h5py", "h5py.*", "pandas", "pandas.*", "sklearn", "sklearn.*", "scipy", "scipy.*",
+    "joblib", "joblib.*"]
 ignore_missing_imports = true
 
 # ---------- pytest + coverage ----------

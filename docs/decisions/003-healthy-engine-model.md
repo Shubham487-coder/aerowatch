@@ -115,3 +115,10 @@ Reported as is; the design was not changed after seeing it.
   results, handled in `src/aerowatch/features/condition_norm.py`.
 - Re-run `experiments/11_drift_residuals.py` with this model when the real alarm is built
   (Phase 7).
+
+## Code check
+
+`src/aerowatch/features/condition_norm.py` (`HealthyEngineModel`) implements this model.
+Unit tests: `tests/unit/test_condition_norm.py` (7 passed). Real-data check: experiment 14
+part A re-run with this class gives the same scores (v1 0.959 / 0.986 … v7 0.946 / 0.955;
+last-digit differences from float32 residuals).

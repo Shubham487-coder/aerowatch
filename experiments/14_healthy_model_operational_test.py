@@ -24,6 +24,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import PolynomialFeatures, StandardScaler
 
 from aerowatch.data.load import load_file
+from aerowatch.features.condition_norm import HealthyEngineModel
 
 RAW_DIR = Path("data/raw")
 SCHEDULE_FILE = Path("data/schedule.csv")
@@ -112,10 +113,9 @@ def healthy_model():
     )
 
 
-def flight_residuals(data: pd.DataFrame, model) -> pd.DataFrame:
-    """Residual = real reading − healthy prediction, per moment, then averaged per flight."""
-    res = data[["file", "unit", "cycle"]].copy()
-    res[SENSORS] = data[SENSORS].to_numpy() - model.predict(data[CONDITIONS])
+def flight_residuals(data: pd.DataFrame, model: HealthyEngineModel) -> pd.DataFrame:
+    """Residuals from the project's healthy-engine model, averaged per flight."""
+    res = model.residuals(data)
     return res.groupby(["file", "unit", "cycle"], as_index=False)[SENSORS].mean()
 
 
@@ -126,8 +126,7 @@ def learn_and_score(
     new_key: pd.DataFrame,
 ) -> pd.DataFrame:
     """Both models learn on learn_data; every engine in new_data is scored. One row per engine."""
-    healthy = learn_data[learn_data["health_state"] == 1]
-    model = healthy_model().fit(healthy[CONDITIONS], healthy[SENSORS])
+    model = HealthyEngineModel().fit(learn_data)  # keeps only healthy flights itself
     learn_res = flight_residuals(learn_data, model).merge(learn_key, on=["file", "unit", "cycle"])
     new_res = flight_residuals(new_data, model).merge(new_key, on=["file", "unit", "cycle"])
 
