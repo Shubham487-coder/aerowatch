@@ -50,3 +50,4 @@ htmlcov/
 .vscode/
 .DS_Store
 Thumbs.db
+mlruns_artifacts/

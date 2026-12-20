@@ -10,6 +10,7 @@ dependencies = [
     "h5py",
     "pyarrow",
     "scikit-learn>=1.9.1",
+    "mlflow>=3.18.2",
 ]
 
 [dependency-groups]

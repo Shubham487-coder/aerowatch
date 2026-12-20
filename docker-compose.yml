@@ -1,0 +1,39 @@
+# MLflow tracking server with a Postgres database (Phase 3).
+# Secrets and the MLflow version come from .env (never committed).
+# Start: docker compose up -d --build    Stop: docker compose down
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: mlflow
+    volumes:
+      - mlflow_db:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d mlflow" ]
+      interval: 5s
+      retries: 10
+
+  mlflow:
+    build:
+      context: docker/mlflow
+      args:
+        MLFLOW_VERSION: ${MLFLOW_VERSION}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - ./mlruns_artifacts:/mlartifacts
+    command: >
+      mlflow server
+      --backend-store-uri postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/mlflow
+      --artifacts-destination /mlartifacts
+      --serve-artifacts
+      --host 0.0.0.0
+      --port 5000
+
+volumes:
+  mlflow_db:
