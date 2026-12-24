@@ -24,3 +24,5 @@ reason: the flight number is an input, so on healthy flights the model falls bac
 RUL for that flight number instead of being confused. `rul_label` stays in the code (tested) for
 later models. The sensors clearly help: boosting halves the error on worn flights compared with
 the no-sensor guesses.
+Valid for gradient boosting (the planned final model); re-check if the model family changes
+(e.g. a BiLSTM).

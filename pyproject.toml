@@ -25,6 +25,7 @@ explore = [
     "matplotlib",
     "scikit-learn>=1.9.1",
     "scipy",
+    "torch==2.14.0",
 ]
 
 [build-system]
@@ -78,3 +79,12 @@ branch = true
 [tool.coverage.report]
 fail_under = 80
 show_missing = true
+
+# PyTorch GPU build (CUDA 12.6, works with driver 546), used by the explore group only
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu126" }

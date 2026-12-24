@@ -1,0 +1,2 @@
+variant,rmse_all,rmse_worn,rmse_end,coverage_before,coverage_all,coverage_worn,width_worn,width_end,widened_by,worst_version_coverage,passes
+"own_baseline+phases, 5 calibration groups",7.706,5.953,5.13,0.525,0.86,0.909,18.598,16.644,4.195,0.842,True

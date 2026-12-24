@@ -1,0 +1,9 @@
+fold,model,rmse_all,rmse_worn,rmse_end,coverage_before_calibration
+1,boosting,9.818,7.63,5.267,0.508
+1,bilstm,12.041,10.381,7.946,0.255
+2,boosting,7.401,5.936,5.83,0.619
+2,bilstm,11.2,9.184,9.292,0.668
+3,boosting,8.357,6.626,5.124,0.613
+3,bilstm,9.956,8.736,8.646,0.573
+4,boosting,9.297,8.436,7.88,0.527
+4,bilstm,10.691,7.903,7.287,0.689
