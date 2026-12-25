@@ -1,7 +1,7 @@
 """Check the running API on real data: its answers must equal the registered model's own.
 
 Start MLflow (make up) and the API first:
-    uv run uvicorn aerowatch.api.main:build_app --factory --port 8000
+    uv run uvicorn aerowatch.api.main:build_app --factory --port 8800
 then: uv run python scripts/api_smoke_test.py
 Sends the first 40 flights of 2 test engines (real moments, every 10th second), asks the model
 in the registry directly for the same flights, and compares. Also checks that bad data is refused.

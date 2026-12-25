@@ -32,6 +32,20 @@ def _envelope(status_code: int, message: str) -> JSONResponse:
     return JSONResponse(status_code=status_code, content=body.model_dump(mode="json"))
 
 
+def _too_large(request: Request, settings: Settings) -> JSONResponse | None:
+    """Refuse a request body that is too big before reading it (it would cost memory first)."""
+    if request.method != "POST":
+        return None
+    length = request.headers.get("content-length")
+    if length is None:
+        return _envelope(411, "send a Content-Length header")
+    if not length.isdigit():
+        return _envelope(400, "Content-Length must be a whole number of bytes")
+    if int(length) > settings.max_request_mb * 1_000_000:
+        return _envelope(413, f"request larger than {settings.max_request_mb:g} MB")
+    return None
+
+
 def create_app(settings: Settings | None = None, loader: Loader = load_from_registry) -> FastAPI:
     settings = settings or get_settings()
     app = FastAPI(
@@ -51,12 +65,23 @@ def create_app(settings: Settings | None = None, loader: Loader = load_from_regi
     async def request_context(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
-        """Give every request an id, time it, and log one line for it."""
+        """Give every request an id, time it, and log one line for it.
+
+        Unexpected errors are turned into the envelope here, while the request id is still
+        known; the handler for Exception below is only a last safety net.
+        """
         rid = request.headers.get("X-Request-ID") or uuid.uuid4().hex
         token = request_id.set(rid)
         start = time.perf_counter()
         try:
-            response = await call_next(request)
+            refused = _too_large(request, settings)
+            try:
+                response = refused or await call_next(request)
+            except Exception as error:
+                logger.error(
+                    "unhandled error on %s %s", request.method, request.url.path, exc_info=error
+                )
+                response = _envelope(500, "internal error; quote the request id when reporting it")
             duration_ms = (time.perf_counter() - start) * 1000
             response.headers["X-Request-ID"] = rid
             response.headers["X-Process-Time-Ms"] = f"{duration_ms:.2f}"

@@ -164,3 +164,80 @@ def test_engine_order_of_moments_does_not_matter(model: LoadedModel) -> None:
     shuffled = moments.sample(frac=1, random_state=0)
     left, right = model.predict(moments), model.predict(shuffled)
     pd.testing.assert_frame_equal(left.reset_index(drop=True), right.reset_index(drop=True))
+
+
+def test_reload_failure_keeps_the_old_model(model: LoadedModel) -> None:
+    calls = {"n": 0}
+
+    def flaky_loader(_: Settings) -> LoadedModel:
+        calls["n"] += 1
+        if calls["n"] > 1:
+            raise RuntimeError("MLflow is down")
+        return model
+
+    settings = Settings(admin_token=SecretStr(TOKEN), _env_file=None)  # type: ignore[call-arg]
+    app = create_app(settings, loader=flaky_loader)
+    with TestClient(app, raise_server_exceptions=False) as client:
+        failed = client.post("/api/v1/admin/reload", headers={"X-Admin-Token": TOKEN})
+        assert failed.status_code == 500
+        assert client.get("/api/v1/health").json()["data"]["model_version"] == "7"
+        answer = client.post("/api/v1/predict", json={"engines": [_engine(1)]})
+        assert answer.status_code == 200
+
+
+def test_unexpected_errors_hide_details_but_give_the_request_id() -> None:
+    def broken(_: pd.DataFrame) -> pd.DataFrame:
+        raise RuntimeError("secret path C:/models/x")
+
+    broken_model = LoadedModel(predict=broken, version="9")
+    settings = Settings(_env_file=None)  # type: ignore[call-arg]
+    app = create_app(settings, loader=lambda _: broken_model)
+    with TestClient(app, raise_server_exceptions=False) as client:
+        response = client.post(
+            "/api/v1/predict", json={"engines": [_engine(1)]}, headers={"X-Request-ID": "abc123"}
+        )
+    body = response.json()
+    assert response.status_code == 500
+    assert "secret path" not in body["error"]
+    assert body["request_id"] == "abc123"
+
+
+def test_the_callers_request_id_is_echoed(client: TestClient) -> None:
+    response = client.get("/api/v1/health", headers={"X-Request-ID": "my-id-42"})
+    assert response.headers["X-Request-ID"] == "my-id-42"
+    assert response.json()["request_id"] == "my-id-42"
+
+
+def test_too_large_requests_are_refused_before_reading(model: LoadedModel) -> None:
+    settings = Settings(max_request_mb=0.001, _env_file=None)  # type: ignore[call-arg]
+    with TestClient(create_app(settings, loader=lambda _: model)) as client:
+        response = client.post("/api/v1/predict", json={"engines": [_engine(1)]})
+        assert response.status_code == 413
+        assert "larger than 0.001 MB" in response.json()["error"]
+        small = client.post("/api/v1/predict", content=b"{}", headers={"Content-Length": "x"})
+        assert small.status_code == 400
+
+
+def test_log_lines_are_json_with_the_request_id() -> None:
+    import json
+    import logging
+
+    from aerowatch.api.log_setup import JsonFormatter, request_id
+
+    token = request_id.set("rid-1")
+    try:
+        record = logging.LogRecord(
+            "aerowatch.test", logging.INFO, "x.py", 1, "hello %s", ("you",), None
+        )
+        line = json.loads(JsonFormatter().format(record))
+    finally:
+        request_id.reset(token)
+    assert line["message"] == "hello you"
+    assert line["level"] == "INFO"
+    assert line["request_id"] == "rid-1"
+
+
+def test_home_opens_the_docs(client: TestClient) -> None:
+    response = client.get("/", follow_redirects=False)
+    assert response.status_code == 307
+    assert response.headers["location"] == "/docs"

@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     warning_below: float = Field(default=25, gt=0)
 
     # request size limits (the model needs each engine's earlier flights too)
+    max_request_mb: float = Field(default=200, gt=0)  # one engine's full life is about 40 MB
     max_engines: int = Field(default=20, ge=1)
     max_flights: int = Field(default=200, ge=1)
     max_moments: int = Field(default=5000, ge=1)  # every-10th-second moments per flight
