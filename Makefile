@@ -1,4 +1,4 @@
-.PHONY: install lint format test check train up down deploy
+.PHONY: install lint format test check evaluate train up down deploy
 
 install:
 	uv sync
@@ -18,5 +18,17 @@ test:
 
 check: lint test
 
-train up down deploy:
+evaluate:
+	uv run python experiments/35_project_code_check.py
+
+train:
+	uv run python scripts/register_model.py
+
+up:
+	docker compose up -d
+
+down:
+	docker compose down
+
+deploy:
 	@echo Not implemented yet

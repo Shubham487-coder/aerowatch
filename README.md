@@ -29,7 +29,7 @@ engine's real remaining life. "±" is half the width of the range.
 2. **Very precise near the end:**
 
    | Flights left | Typical miss | Range |
-         |---|---|---|
+            |---|---|---|
    | 10 or fewer | under 1 flight | about ±4 flights |
    | 11–20 | about 2 flights | about ±5 flights |
    | 21–40 | about 4 flights | about ±9 flights |
@@ -70,7 +70,10 @@ Why boosting wins here:
 - **It learns combinations** ("hot and rising fast means few flights left") without us spelling
   them out.
 
-Full evidence, limitations and the research log: [docs/model_research.md](docs/model_research.md).
+**Reproduce:** start MLflow with `make up`, then `make evaluate` (the week-by-week test, about
+20 minutes; writes `docs/data/project_code_check.csv`) and `make train` (teaches the final version
+and registers it as `aerowatch-rul@champion`). Without `make`, run the commands from the `Makefile`
+directly with `uv run`.
 
 ## Data
 
