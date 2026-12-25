@@ -28,7 +28,7 @@ def _fleet() -> pd.DataFrame:
 def test_builds_one_labelled_row_per_flight_with_visible_wear() -> None:
     fleet = _fleet()
     table = build_flight_table(fleet, HealthyEngineModel().fit(fleet))
-    assert table.shape == (12, 108)
+    assert table.shape == (12, 164)
     healthy, worn = table[table["health_state"] == 1], table[table["health_state"] == 0]
     assert healthy["T50_mean"].abs().max() < 0.1
     assert (worn["T50_mean"] > 4.9).all()
@@ -41,4 +41,4 @@ def test_without_label_for_engines_still_flying() -> None:
     flying = fleet[fleet["cycle"] <= 3]  # only healthy flights so far: not finished
     table = build_flight_table(flying, model, with_label=False)
     assert "rul_label" not in table.columns
-    assert table.shape == (6, 107)
+    assert table.shape == (6, 163)
