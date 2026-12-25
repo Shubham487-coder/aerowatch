@@ -1,4 +1,4 @@
-.PHONY: install lint format test check evaluate train up down deploy
+.PHONY: install lint format test check evaluate train api smoke up down deploy
 
 install:
 	uv sync
@@ -23,6 +23,12 @@ evaluate:
 
 train:
 	uv run python scripts/register_model.py
+
+api:
+    uv run uvicorn aerowatch.api.main:build_app --factory --port 8800
+
+smoke:
+	uv run python scripts/api_smoke_test.py
 
 up:
 	docker compose up -d
