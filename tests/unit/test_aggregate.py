@@ -50,3 +50,36 @@ def test_refuses_values_that_change_inside_a_flight() -> None:
 def test_refuses_missing_columns() -> None:
     with pytest.raises(ValueError, match="missing columns"):
         summarise_flights(_seconds().drop(columns=["T50"]))
+
+
+def _big_fleet() -> pd.DataFrame:
+    """30 engines x 10 flights x 900 moments of 32-bit readings with realistic sizes."""
+    rng = np.random.default_rng(7)
+    rows, moments = 300 * 900, 900
+    fleet = pd.DataFrame(
+        {
+            "file": "DS99",
+            "unit": np.repeat(np.arange(1, 31), rows // 30),
+            "cycle": np.tile(np.repeat(np.arange(1, 11), moments), 30),
+            "t": np.tile(np.arange(moments), 300),
+            "flight_class": 2,
+            "health_state": 1,
+            "rul": 50,
+        }
+    )
+    conditions = {"alt": (20_000, 9_000), "Mach": (0.5, 0.15), "TRA": (60, 15), "T2": (500, 30)}
+    for name, (centre, spread) in conditions.items():
+        fleet[name] = rng.normal(centre, spread, rows).astype("float32")
+    for i, sensor in enumerate(SENSORS):
+        fleet[sensor] = rng.normal(100 * (i + 1), 10 * (i + 1), rows).astype("float32")
+    return fleet
+
+
+def test_a_flight_gets_the_same_summary_alone_or_within_a_big_fleet() -> None:
+    """In an API request one engine is summarised alone; in training, the whole fleet."""
+    fleet = _big_fleet()
+    together = summarise_flights(fleet)
+    for unit in (1, 17, 30):
+        alone = summarise_flights(fleet[fleet["unit"] == unit])
+        expected = together[together["unit"] == unit].reset_index(drop=True)
+        pd.testing.assert_frame_equal(alone, expected, check_exact=True)

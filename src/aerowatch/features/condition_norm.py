@@ -52,7 +52,7 @@ class HealthyEngineModel:
             PolynomialFeatures(degree=2),
             StandardScaler(),
             Ridge(alpha=1.0, solver="svd"),
-        ).fit(healthy[CONDITIONS], healthy[SENSORS])
+        ).fit(healthy[CONDITIONS].astype("float64"), healthy[SENSORS].astype("float64"))
         return self
 
     def residuals(self, seconds: pd.DataFrame) -> pd.DataFrame:
@@ -62,9 +62,16 @@ class HealthyEngineModel:
         missing = set(CONDITIONS + SENSORS) - set(seconds.columns)
         if missing:
             raise ValueError(f"missing columns: {sorted(missing)}")
-        expected = self._model.predict(seconds[CONDITIONS])
+        # Worked out in 64-bit, stored in 32-bit like the data (data/load.py). In 32-bit the result
+        # changed in the last digit with how many rows were computed together (the whole fleet in
+        # an experiment, one engine in an API request), which flipped a few tree splits. Now the
+        # same moment always gives the same residual, however it is batched or sent.
+        conditions = seconds[CONDITIONS].astype("float32")
+        expected = self._model.predict(conditions.astype("float64"))
+        actual = seconds[SENSORS].to_numpy(dtype="float32").astype("float64")
         result = seconds.copy()
-        result[SENSORS] = (seconds[SENSORS].to_numpy() - expected).astype("float32")
+        result[CONDITIONS] = conditions
+        result[SENSORS] = (actual - expected).astype("float32")
         return result
 
     def save(self, path: str | Path) -> None:

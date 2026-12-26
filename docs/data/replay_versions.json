@@ -1,0 +1,30 @@
+{
+  "v1": {
+    "registry_version": "22",
+    "promotion_week": 0
+  },
+  "v2": {
+    "registry_version": "23",
+    "promotion_week": 30
+  },
+  "v3": {
+    "registry_version": "24",
+    "promotion_week": 45
+  },
+  "v4": {
+    "registry_version": "25",
+    "promotion_week": 59
+  },
+  "v5": {
+    "registry_version": "26",
+    "promotion_week": 73
+  },
+  "v6": {
+    "registry_version": "27",
+    "promotion_week": 87
+  },
+  "v7": {
+    "registry_version": "28",
+    "promotion_week": 101
+  }
+}

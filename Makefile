@@ -1,4 +1,4 @@
-.PHONY: install lint format test check evaluate train api smoke up down deploy
+.PHONY: install lint format test check evaluate train api smoke versions replay batchcheck up down deploy
 
 install:
 	uv sync
@@ -29,6 +29,15 @@ api:
 
 smoke:
 	uv run python scripts/api_smoke_test.py
+
+versions:
+	uv run python scripts/register_versions.py
+
+replay:
+	uv run python scripts/api_realtime_replay.py
+
+batchcheck:
+	uv run python scripts/check_batch_independence.py
 
 up:
 	docker compose up -d

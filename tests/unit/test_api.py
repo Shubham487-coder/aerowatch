@@ -9,7 +9,6 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
-from aerowatch.api.bounds import LIMITS
 from aerowatch.api.main import create_app
 from aerowatch.api.model_store import LoadedModel, to_moments
 from aerowatch.api.schemas import PredictRequest
@@ -19,6 +18,11 @@ from aerowatch.features.condition_norm import SENSORS, HealthyEngineModel
 from aerowatch.models.pipeline import predict_flights
 from aerowatch.models.rul import RulModel
 
+# about half the largest real value of each sensor (docs/data/ranges.csv)
+TYPICAL = {
+    "T24": 320, "T30": 770, "T48": 1000, "T50": 690, "P15": 10, "P2": 8, "P21": 10, "P24": 13,
+    "Ps30": 230, "P40": 230, "P50": 8, "Nf": 1150, "Nc": 4460, "Wf": 2.9,
+}  # fmt: skip
 TOKEN = "test-token"  # noqa: S105  (a test-only value)
 MOMENTS = 20
 
@@ -31,8 +35,7 @@ def _flight(rng: np.random.Generator, cycle: int, wear: float) -> dict[str, Any]
     flight |= {"TRA": rng.uniform(30, 80, MOMENTS).tolist()}
     flight |= {"T2": rng.uniform(450, 520, MOMENTS).tolist()}
     for sensor in SENSORS:
-        typical = LIMITS[sensor][1] / 4  # half the largest real value
-        base = typical * (1 + np.asarray(flight["alt"]) / 1e6 + wear / 100)
+        base = TYPICAL[sensor] * (1 + np.asarray(flight["alt"]) / 1e6 + wear / 100)
         flight[sensor] = (base * (1 + rng.normal(0, 0.0005, MOMENTS))).tolist()
     return flight
 
@@ -52,6 +55,15 @@ def _fake_model() -> LoadedModel:
     healthy = HealthyEngineModel().fit(moments)
     rul = RulModel().fit(build_flight_table(moments, healthy, with_label=False))
     return LoadedModel(predict=lambda m: predict_flights(m, healthy, rul), version="7")
+
+
+@pytest.fixture(autouse=True)
+def clean_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests must not see AEROWATCH_* settings from the terminal (e.g. a real admin token)."""
+    import os
+
+    for name in [n for n in os.environ if n.startswith("AEROWATCH_")]:
+        monkeypatch.delenv(name)
 
 
 @pytest.fixture(scope="module")
@@ -98,7 +110,12 @@ def test_api_gives_exactly_what_the_model_gives(client: TestClient, model: Loade
     ("change", "problem"),
     [
         (lambda f: f.update(T50=f["T50"][:-1]), "T50: 19 values"),
-        (lambda f: f.update(alt=[1e9] * MOMENTS), "alt = 1000000000.0"),
+        (lambda f: f.update(alt=[1e9] * MOMENTS), "alt.0: Input should be less than or equal to"),
+        (
+            lambda f: f.update(P2=[-1.0] * MOMENTS),
+            "P2.0: Input should be greater than or equal to 0",
+        ),
+        (lambda f: f.update(t=[5.0] * MOMENTS), "t must increase"),
         (lambda f: f.update(Wf=["fast"] * MOMENTS), "Wf"),
         (lambda f: f.update(flight_class=4), "flight_class"),
         (lambda f: f.pop("Nc"), "Nc"),
@@ -241,3 +258,49 @@ def test_home_opens_the_docs(client: TestClient) -> None:
     response = client.get("/", follow_redirects=False)
     assert response.status_code == 307
     assert response.headers["location"] == "/docs"
+
+
+def test_answer_all_gives_every_flight_and_matches_asking_flight_by_flight(
+    client: TestClient,
+) -> None:
+    engine = _engine(5, seed=300)
+    every = client.post("/api/v1/predict?answer=all", json={"engines": [engine]}).json()["data"]
+    assert [a["cycle"] for a in every] == list(range(1, 13))
+    for cut in (1, 6, 12):  # the history so far, as in real time
+        so_far = engine | {"flights": engine["flights"][:cut]}
+        newest = client.post("/api/v1/predict", json={"engines": [so_far]}).json()["data"][0]
+        assert newest == every[cut - 1]
+
+
+def test_unknown_answer_mode_is_refused(client: TestClient) -> None:
+    response = client.post("/api/v1/predict?answer=some", json={"engines": [_engine(1)]})
+    assert response.status_code == 422
+    assert "answer" in response.json()["error"]
+
+
+def test_range_width_is_computed(client: TestClient) -> None:
+    answer = client.post("/api/v1/predict", json={"engines": [_engine(1)]}).json()["data"][0]
+    assert answer["range_width"] == pytest.approx(answer["rul_high"] - answer["rul_low"], abs=0.11)
+
+
+def test_liveness_needs_no_model(client: TestClient) -> None:
+    assert client.get("/api/v1/health/live").json()["data"] == {"status": "alive"}
+    assert client.get("/api/v1/health/ready").json()["data"]["model_version"] == "7"
+
+
+def test_docs_show_rules_examples_errors_and_the_lock(client: TestClient) -> None:
+    spec = client.get("/openapi.json").json()
+    predict = spec["paths"]["/api/v1/predict"]["post"]
+    assert {"413", "422", "500"} <= set(predict["responses"])
+    body = predict["requestBody"]["content"]["application/json"]
+    assert "two flights" in body["examples"]
+    reload_ = spec["paths"]["/api/v1/admin/reload"]["post"]
+    assert reload_["security"] == [{"APIKeyHeader": []}]
+    flight = spec["components"]["schemas"]["Flight"]["properties"]["T50"]["items"]
+    assert flight["maximum"] == 2749.6 and "°R" in flight["description"]
+    assert [t["name"] for t in spec["tags"]] == ["Health", "RUL", "Admin"]
+
+
+def test_large_answers_are_compressed(client: TestClient) -> None:
+    response = client.get("/openapi.json", headers={"Accept-Encoding": "gzip"})
+    assert response.headers["content-encoding"] == "gzip"

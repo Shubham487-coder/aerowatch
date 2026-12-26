@@ -45,3 +45,37 @@ def test_adds_42_columns_to_the_flight_rows() -> None:
 def test_refuses_missing_columns() -> None:
     with pytest.raises(ValueError, match="missing columns"):
         phase_means(_flight().drop(columns=["alt"]))
+
+
+def test_all_42_columns_even_when_no_flight_has_a_climb() -> None:
+    seconds = _flight()
+    seconds["alt"] = 10.0  # the whole flight at cruise height: no climb, no descent
+    result = phase_means(seconds)
+    assert result.shape == (1, 3 + 42)
+    assert result["T50_climb"].isna().all()
+    assert result["T50_cruise"].iloc[0] == pytest.approx(seconds["T50"].mean())
+
+
+def test_a_flight_gets_the_same_phase_means_alone_or_within_a_big_fleet() -> None:
+    """In an API request one engine is summarised alone; in training, the whole fleet."""
+    rng = np.random.default_rng(3)
+    moments, flights = 600, 30 * 10
+    climb, cruise = np.linspace(0, 30_000, 150), np.full(300, 30_000.0)
+    profile = np.concatenate([climb, cruise, climb[::-1]])
+    fleet = pd.DataFrame(
+        {
+            "file": "DS99",
+            "unit": np.repeat(np.arange(1, 31), 10 * moments),
+            "cycle": np.tile(np.repeat(np.arange(1, 11), moments), 30),
+            "t": np.tile(np.arange(moments) * 10, flights),
+            "alt": np.tile(profile, flights).astype("float32"),
+        }
+    )
+    for i, sensor in enumerate(SENSORS):
+        noise = rng.normal(100 * (i + 1), 10 * (i + 1), moments * flights)
+        fleet[sensor] = noise.astype("float32")
+    together = phase_means(fleet)
+    for unit in (1, 17, 30):
+        alone = phase_means(fleet[fleet["unit"] == unit])
+        expected = together[together["unit"] == unit].reset_index(drop=True)
+        pd.testing.assert_frame_equal(alone, expected, check_exact=True)

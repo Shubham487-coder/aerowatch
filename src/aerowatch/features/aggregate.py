@@ -25,7 +25,13 @@ def summarise_flights(seconds: pd.DataFrame) -> pd.DataFrame:
     if (flights[PER_FLIGHT].nunique() > 1).any().any():
         raise ValueError("flight_class, health_state or rul changes inside a flight")
 
-    stats = flights[CONDITIONS + SENSORS].agg(STATS)
+    # Added up in 64-bit, stored in 32-bit like the data: a 32-bit group mean changed in its last
+    # digit with how many flights were summarised together (one engine in an API request vs. the
+    # whole fleet), which flipped a few tree splits. Now a flight gets the same numbers either way.
+    wide = seconds[FLIGHT_KEYS + CONDITIONS + SENSORS].astype(
+        {c: "float64" for c in CONDITIONS + SENSORS}
+    )
+    stats = wide.groupby(FLIGHT_KEYS)[CONDITIONS + SENSORS].agg(STATS).astype("float32")
     stats.columns = [f"{signal}_{stat}" for signal, stat in stats.columns]
     summary = pd.concat(
         [flights[PER_FLIGHT].first(), flights["t"].max().rename("flight_seconds"), stats],

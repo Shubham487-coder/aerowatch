@@ -14,6 +14,8 @@ from aerowatch.features.condition_norm import SENSORS
 
 FLIGHT_KEYS = ["file", "unit", "cycle"]
 CRUISE_SHARE = 0.9
+PHASES = ["climb", "cruise", "descent"]
+COLUMNS = [f"{sensor}_{phase}" for sensor in SENSORS for phase in PHASES]
 
 
 def phase_means(seconds: pd.DataFrame) -> pd.DataFrame:
@@ -33,10 +35,14 @@ def phase_means(seconds: pd.DataFrame) -> pd.DataFrame:
         ["cruise", "climb", "descent"],
         default="cruise",
     )
-    means = seconds.assign(phase=phase).groupby([*FLIGHT_KEYS, "phase"])[SENSORS].mean()
+    # 64-bit sums, 32-bit result: the same flight gets the same numbers however it is batched
+    wide = seconds[FLIGHT_KEYS + SENSORS].astype({c: "float64" for c in SENSORS})
+    means = wide.assign(phase=phase).groupby([*FLIGHT_KEYS, "phase"])[SENSORS].mean()
+    means = means.astype("float32")
     means = means.unstack("phase")
     means.columns = [f"{sensor}_{p}" for sensor, p in means.columns]
-    return means.reset_index()
+    # always all 42 columns, even if no flight here has a phase (empty values then)
+    return means.reindex(columns=COLUMNS).reset_index()
 
 
 def add_phase_means(flights: pd.DataFrame, seconds: pd.DataFrame) -> pd.DataFrame:

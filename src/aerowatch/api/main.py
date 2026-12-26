@@ -12,6 +12,7 @@ from collections.abc import Awaitable, Callable
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 from prometheus_fastapi_instrumentator import Instrumentator
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -30,6 +31,13 @@ logger = logging.getLogger(__name__)
 def _envelope(status_code: int, message: str) -> JSONResponse:
     body = APIResponse.failure(message, request_id=request_id.get())
     return JSONResponse(status_code=status_code, content=body.model_dump(mode="json"))
+
+
+TAGS = [
+    {"name": "Health", "description": "Is the API alive, and which model version is loaded?"},
+    {"name": "RUL", "description": "Flights left for each engine, with an honest range."},
+    {"name": "Admin", "description": "Reload the model after a promotion (needs the token)."},
+]
 
 
 def _too_large(request: Request, settings: Settings) -> JSONResponse | None:
@@ -53,7 +61,9 @@ def create_app(settings: Settings | None = None, loader: Loader = load_from_regi
         description="Flights left for each aircraft engine, with an honest range.",
         version=__version__,
         lifespan=lifespan_for(settings, loader),
+        openapi_tags=TAGS,
     )
+    app.add_middleware(GZipMiddleware, minimum_size=1000)  # smaller answers when asked for
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,

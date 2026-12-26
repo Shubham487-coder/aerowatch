@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 
 import pandas as pd
 
-from aerowatch.api.schemas import EnginePrediction, PredictRequest, Status
+from aerowatch.api.schemas import Answer, EnginePrediction, PredictRequest, Status
 from aerowatch.api.settings import Settings
 from aerowatch.models.rul import EARLY_WEAR
 
@@ -75,28 +75,35 @@ def status_of(middle: float, early_wear: bool, settings: Settings) -> tuple[Stat
 
 
 def predict_engines(
-    request: PredictRequest, model: LoadedModel, settings: Settings
+    request: PredictRequest, model: LoadedModel, settings: Settings, answer: Answer = "newest"
 ) -> list[EnginePrediction]:
-    """One answer per engine, for its newest flight, in the order the engines were sent."""
-    flights = model.predict(to_moments(request))
-    newest = flights.sort_values("cycle").groupby(["file", "unit"]).tail(1)
-    by_engine = newest.set_index(["file", "unit"])
+    """Answers in the order the engines were sent: each engine's newest flight, or every flight.
+
+    Every answer uses only that flight and the earlier ones, so answering all flights at once
+    gives the same numbers as asking after each flight in turn.
+    """
+    flights = model.predict(to_moments(request)).sort_values("cycle")
+    if answer == "newest":
+        flights = flights.groupby(["file", "unit"]).tail(1)
+    by_engine = dict(list(flights.groupby(["file", "unit"])))
     answers = []
     for engine in request.engines:
-        row = by_engine.loc[(engine.file, engine.unit)]
-        low, middle, high = (max(0.0, round(float(row[c]), 1)) for c in ("low", "middle", "high"))
-        status, message = status_of(middle, bool(row["early_wear"]), settings)
-        answers.append(
-            EnginePrediction(
-                file=engine.file,
-                unit=engine.unit,
-                cycle=int(row["cycle"]),
-                rul_low=low,
-                rul_middle=middle,
-                rul_high=high,
-                status=status,
-                message=message,
-                model_version=model.version,
+        for row in by_engine[(engine.file, engine.unit)].itertuples(index=False):
+            low, middle, high = (
+                max(0.0, round(float(v), 1)) for v in (row.low, row.middle, row.high)
             )
-        )
+            status, message = status_of(middle, bool(row.early_wear), settings)
+            answers.append(
+                EnginePrediction(
+                    file=engine.file,
+                    unit=engine.unit,
+                    cycle=int(row.cycle),
+                    rul_low=low,
+                    rul_middle=middle,
+                    rul_high=high,
+                    status=status,
+                    message=message,
+                    model_version=model.version,
+                )
+            )
     return answers
