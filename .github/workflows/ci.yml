@@ -7,9 +7,37 @@ on:
 
 jobs:
   check:
+    name: lint, types and tests
     runs-on: ubuntu-latest
+    env:
+      UV_NO_SYNC: "1"  # `uv run` keeps the environment below (no GPU libraries)
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v7
-      - run: uv sync --locked
+      - run: uv sync --locked --no-group explore
       - run: make check
+
+  image:
+    name: API image for x86 and ARM
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: Build for both processor types
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/api/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Both images start and import the API
+        run: |
+          for platform in linux/amd64 linux/arm64; do
+            docker buildx build --platform "$platform" -f docker/api/Dockerfile \
+              -t aerowatch-api:check --load --cache-from type=gha .
+            docker run --rm --platform "$platform" aerowatch-api:check \
+              python -c "import platform, aerowatch.api.main; print('API imports on', platform.machine())"
+          done

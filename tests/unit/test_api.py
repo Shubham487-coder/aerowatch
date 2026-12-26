@@ -150,10 +150,12 @@ def test_reload_needs_the_token(client: TestClient) -> None:
     assert right.json()["data"] == {"previous_version": "7", "model_version": "7"}
 
 
-def test_reload_is_off_without_a_token(model: LoadedModel) -> None:
-    settings = Settings(_env_file=None)  # type: ignore[call-arg]
+@pytest.mark.parametrize("token", [None, ""])
+def test_reload_is_off_without_a_token(model: LoadedModel, token: str | None) -> None:
+    settings = Settings(admin_token=token, _env_file=None)  # type: ignore[call-arg, arg-type]
     with TestClient(create_app(settings, loader=lambda _: model)) as client:
-        assert client.post("/api/v1/admin/reload").status_code == 403
+        empty = client.post("/api/v1/admin/reload", headers={"X-Admin-Token": ""})
+        assert empty.status_code == 403
 
 
 def test_metrics_count_requests(client: TestClient) -> None:

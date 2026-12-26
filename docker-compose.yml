@@ -1,6 +1,6 @@
-# MLflow tracking server with a Postgres database (Phase 3).
+# MLflow tracking server with a Postgres database (Phase 3) and the AeroWatch API (Phase 4).
 # Secrets and the MLflow version come from .env (never committed).
-# Start: docker compose up -d --build    Stop: docker compose down
+# Start: docker compose up -d --build    Stop: docker compose down   (never "down -v")
 services:
   postgres:
     image: postgres:16
@@ -27,6 +27,11 @@ services:
       - "127.0.0.1:5000:5000"
     volumes:
       - ./mlruns_artifacts:/mlartifacts
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')" ]
+      interval: 10s
+      start_period: 30s
+      retries: 12
     command: >
       mlflow server
       --backend-store-uri postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/mlflow
@@ -34,6 +39,22 @@ services:
       --serve-artifacts
       --host 0.0.0.0
       --port 5000
+      --allowed-hosts "mlflow,mlflow:*,localhost,localhost:*,127.0.0.1,127.0.0.1:*"
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/api/Dockerfile
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    environment:
+      AEROWATCH_MLFLOW_TRACKING_URI: http://mlflow:5000
+      AEROWATCH_MODEL_NAME: ${AEROWATCH_MODEL_NAME:-aerowatch-rul}
+      AEROWATCH_ADMIN_TOKEN: ${AEROWATCH_ADMIN_TOKEN:-}
+    ports:
+      - "127.0.0.1:8800:8800"
+    restart: unless-stopped
 
 volumes:
   mlflow_db:

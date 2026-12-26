@@ -1,4 +1,4 @@
-.PHONY: install lint format test check evaluate train api smoke versions replay batchcheck up down deploy
+.PHONY: install lint format test check evaluate train api smoke versions replay batchcheck image image-arm up down deploy
 
 install:
 	uv sync
@@ -39,8 +39,15 @@ replay:
 batchcheck:
 	uv run python scripts/check_batch_independence.py
 
+image:
+	docker build -f docker/api/Dockerfile -t aerowatch-api .
+
+image-arm:
+	docker buildx build --platform linux/arm64 -f docker/api/Dockerfile -t aerowatch-api:arm64 --load .
+	docker run --rm --platform linux/arm64 aerowatch-api:arm64 python -c "import platform, aerowatch.api.main; print('API imports on', platform.machine())"
+
 up:
-	docker compose up -d
+	docker compose up -d --build
 
 down:
 	docker compose down

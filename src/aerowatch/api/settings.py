@@ -6,7 +6,7 @@ read from the environment, so the reload endpoint is switched off unless one is 
 
 from functools import lru_cache
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -30,6 +30,12 @@ class Settings(BaseSettings):
 
     cors_origins: list[str] = ["http://localhost:8501", "http://localhost:3000"]
     inference_workers: int = Field(default=2, ge=1)
+
+    @field_validator("admin_token", mode="before")
+    @classmethod
+    def empty_token_means_off(cls, value: object) -> object:
+        """Docker Compose passes an empty text when no token is set: that means switched off."""
+        return None if value in ("", None) else value
 
     @model_validator(mode="after")
     def critical_before_warning(self) -> "Settings":
