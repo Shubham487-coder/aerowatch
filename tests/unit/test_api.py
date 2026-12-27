@@ -1,5 +1,6 @@
 """API tests: the real app with a small model taught on a fake fleet (no MLflow needed)."""
 
+import json
 from collections.abc import Iterator
 from typing import Any
 
@@ -306,3 +307,72 @@ def test_docs_show_rules_examples_errors_and_the_lock(client: TestClient) -> Non
 def test_large_answers_are_compressed(client: TestClient) -> None:
     response = client.get("/openapi.json", headers={"Accept-Encoding": "gzip"})
     assert response.headers["content-encoding"] == "gzip"
+
+
+@pytest.mark.parametrize(
+    ("change", "problem"),
+    [
+        (
+            lambda f: f.update(Mach=[float("nan")] * MOMENTS),
+            "Mach.0: Input should be a finite number",
+        ),
+        (
+            lambda f: f.update(T30=[float("inf")] * MOMENTS),
+            "T30.0: Input should be a finite number",
+        ),
+        (lambda f: f.update(t=[], alt=[]), "t: List should have at least 1 item"),
+        (lambda f: f.update(Nf=[True] * MOMENTS), "Nf.0: Input should be a valid number"),
+        (lambda f: f.update(cycle=0), "cycle: Input should be greater than or equal to 1"),
+        (lambda f: f.update(cycle="1"), "cycle: Input should be a valid integer"),
+    ],
+)
+def test_more_bad_values_are_refused(client: TestClient, change: Any, problem: str) -> None:
+    engine = _engine(1, flights=1)
+    change(engine["flights"][0])
+    body = json.dumps({"engines": [engine]})  # NaN and infinity as JavaScript writes them
+    response = client.post(
+        "/api/v1/predict", content=body, headers={"Content-Type": "application/json"}
+    )
+    assert response.status_code == 422
+    assert problem in response.json()["error"]
+
+
+@pytest.mark.parametrize(
+    ("change", "problem"),
+    [
+        (lambda e: e.update(unit=0), "unit: Input should be greater than or equal to 1"),
+        (lambda e: e.update(file="DS02; drop"), "file: String should match pattern"),
+        (lambda e: e.update(flights=[]), "flights: List should have at least 1 item"),
+        (lambda e: e.update(flights=e["flights"][1:]), "flights 1 are missing"),
+        (
+            lambda e: e.update(flights=e["flights"][:3] + e["flights"][5:]),
+            "flights 4, 5 are missing",
+        ),
+    ],
+)
+def test_bad_engines_are_refused(client: TestClient, change: Any, problem: str) -> None:
+    engine = _engine(1, flights=8)
+    change(engine)
+    response = client.post("/api/v1/predict", json={"engines": [engine]})
+    assert response.status_code == 422
+    assert problem in response.json()["error"]
+
+
+def test_an_empty_batch_and_duplicate_engines_are_refused(client: TestClient) -> None:
+    empty = client.post("/api/v1/predict", json={"engines": []})
+    assert empty.status_code == 422 and "at least 1 item" in empty.json()["error"]
+    twice = client.post("/api/v1/predict", json={"engines": [_engine(1, 3), _engine(1, 3)]})
+    assert twice.status_code == 422 and "only once" in twice.json()["error"]
+
+
+def test_every_real_measurement_range_fits_inside_the_limits() -> None:
+    """The limits must never refuse real data: every value in the 9 files lies inside them."""
+    from pathlib import Path
+
+    from aerowatch.api.schemas import Flight
+
+    ranges = pd.read_csv(Path(__file__).parents[2] / "docs/data/ranges.csv")
+    fields = Flight.model_json_schema()["properties"]
+    for row in ranges[ranges["group"].isin(["W", "X_s"])].itertuples():
+        rule = fields[row.name]["items"]
+        assert rule["minimum"] <= row.true_min and row.true_max <= rule["maximum"], row.name

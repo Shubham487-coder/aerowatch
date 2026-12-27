@@ -100,10 +100,18 @@ class Engine(BaseModel):
     flights: list[Flight] = Field(min_length=1)
 
     @model_validator(mode="after")
-    def flight_numbers_are_unique(self) -> "Engine":
+    def history_is_complete(self) -> "Engine":
+        """The model looks back over earlier flights (trends, the engine's own normal from its
+        first 10 flights), so it needs the whole history: flights 1, 2, ..., n, each once."""
         cycles = [f.cycle for f in self.flights]
         if len(set(cycles)) != len(cycles):
             raise ValueError("each flight number (cycle) may appear only once")
+        missing = sorted(set(range(1, max(cycles) + 1)) - set(cycles))
+        if missing:
+            shown = ", ".join(map(str, missing[:5])) + (" ..." if len(missing) > 5 else "")
+            raise ValueError(
+                f"send the engine's complete history from flight 1: flights {shown} are missing"
+            )
         return self
 
 
